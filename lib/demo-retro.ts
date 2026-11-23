@@ -16,7 +16,7 @@ export const DEMO_RETRO: Partial<CouplePageDoc> = {
     { month: 2, title: "Aquele jantar que deu tudo errado (e foi perfeito)", photo: "/exemplo/foto-2.jpg" },
     { month: 5, title: "Nosso aniversário de namoro", photo: "/exemplo/foto-3.jpg" },
     { month: 8, title: "Primeira viagem só nós dois", photo: "/exemplo/foto-4.jpg" },
-    { month: 10, title: "Maratona de série no sofá, chuva lá fora" },
+    { month: 10, title: "Maratona de série no sofá, chuva lá fora", photo: "/exemplo/foto-6.jpg" },
     { month: 11, title: "Montamos a árvore de Natal juntos", photo: "/exemplo/foto-5.jpg" },
   ],
   retroSongs: [

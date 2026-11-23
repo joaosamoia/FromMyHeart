@@ -610,8 +610,14 @@ function HeroVioleta({ L, year, nameA, nameB, photos, opened, compact }: { L: Lo
           </svg>
         </div>
 
-        <div className="sc-in" style={{ ["--d" as string]: "1100ms", position: "relative", marginTop: "10cqw", width: "78cqw", background: "#FBF7F2", color: "#3A1E52", padding: "6cqw 6cqw 5cqw", boxShadow: "0 2cqw 5cqw rgba(0,0,0,.3)", transform: "rotate(-1.2deg)" }}>
-          <Tape L={L} w="18cqw" rot={6} style={{ top: "-2.4cqw", right: "8cqw" }} color={L.tape2} />
+        <div className="sc-in" style={{ ["--d" as string]: "1100ms", position: "relative", marginTop: "10cqw", width: "78cqw", background: "#FBF7F2", color: "#3A1E52", padding: p(3) ? "6cqw 24cqw 5cqw 6cqw" : "6cqw 6cqw 5cqw", boxSizing: "border-box", boxShadow: "0 2cqw 5cqw rgba(0,0,0,.3)", transform: "rotate(-1.2deg)" }}>
+          {p(3) ? (
+            <div className="sc-float" style={{ ["--f" as string]: "-1s", position: "absolute", right: "-4cqw", top: "-7cqw", zIndex: 2 } as React.CSSProperties}>
+              <Polaroid src={p(3)} w="26cqw" rot={8} L={L} />
+            </div>
+          ) : (
+            <Tape L={L} w="18cqw" rot={6} style={{ top: "-2.4cqw", right: "8cqw" }} color={L.tape2} />
+          )}
           <div style={{ fontFamily: SCRIPT, fontSize: "8cqw", lineHeight: 1, color: "#5B2A7A" }}>meu amor,</div>
           <div style={{ fontFamily: CORMORANT, fontStyle: "italic", fontSize: "5.4cqw", lineHeight: 1.35, marginTop: "1.6cqw" }}>tudo o que vivemos esse ano, numa página só.</div>
         </div>
@@ -643,13 +649,18 @@ function HeroTeAmo({ L, year, nameA, nameB, photos, opened, compact }: { L: Look
 
       <div style={{ position: "relative", zIndex: 2, width: "100%", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
         {/* recortes */}
-        <div style={{ position: "relative", width: "90cqw", height: "64cqw" }}>
+        <div style={{ position: "relative", width: "90cqw", height: p(3) ? "72cqw" : "64cqw" }}>
           <div className="sc-pop sc-float" style={{ ["--d" as string]: "100ms", ["--f" as string]: "0s", position: "absolute", left: 0, top: "2cqw", rotate: "-6deg" } as React.CSSProperties}>
             <Foto src={p(0)} L={L} style={{ ...recorte, width: "46cqw", height: "56cqw", borderRadius: "46% 54% 42% 58% / 52% 44% 56% 48%" }} />
           </div>
           {p(1) && (
           <div className="sc-pop sc-float" style={{ ["--d" as string]: "250ms", ["--f" as string]: "-1.4s", position: "absolute", right: 0, top: "6cqw", rotate: "7deg" } as React.CSSProperties}>
             <Foto src={p(1)} L={L} style={{ ...recorte, width: "42cqw", height: "58cqw", borderRadius: "50% 50% 44% 56% / 40% 46% 54% 60%" }} />
+          </div>
+          )}
+          {p(3) && (
+          <div className="sc-pop sc-float" style={{ ["--d" as string]: "350ms", ["--f" as string]: "-0.7s", position: "absolute", left: "29cqw", top: "40cqw", rotate: "-3deg", zIndex: 2 } as React.CSSProperties}>
+            <Foto src={p(3)} L={L} style={{ ...recorte, width: "32cqw", height: "30cqw", borderRadius: "52% 48% 56% 44% / 48% 56% 44% 52%" }} />
           </div>
           )}
           <Tape L={L} w="20cqw" rot={-12} style={{ top: 0, left: "34cqw" }} />
@@ -734,7 +745,7 @@ function HeroAquarela({ L, year, nameA, nameB, photos, opened, compact }: { L: L
 
         <div style={{ position: "relative", width: "90cqw", height: "118cqw", marginTop: "5cqw" }}>
           {/* bilhete rasgado */}
-          <div className="sc-in" style={{ ["--d" as string]: "150ms", position: "absolute", right: 0, top: 0, width: "56cqw", padding: "4.4cqw 4cqw", boxSizing: "border-box", textAlign: "left", fontFamily: MAO, fontSize: "3.3cqw", lineHeight: "6cqw", color: "#34466A", rotate: "3deg", ...pauta } as React.CSSProperties}>
+          <div className="sc-in" style={{ ["--d" as string]: "150ms", position: "absolute", right: 0, top: 0, zIndex: 2, width: "56cqw", padding: "4.4cqw 4cqw", boxSizing: "border-box", textAlign: "left", fontFamily: MAO, fontSize: "3.3cqw", lineHeight: "6cqw", color: "#34466A", rotate: "3deg", ...pauta } as React.CSSProperties}>
             meu amor, esse foi o nosso {year}. obrigada por cada café, cada risada, cada abraço...
           </div>
           {/* borboleta */}
@@ -749,6 +760,12 @@ function HeroAquarela({ L, year, nameA, nameB, photos, opened, compact }: { L: L
               <rect x="21" y="12" width="2" height="18" rx="1" fill="#2C3E5C" />
             </svg>
           </div>
+          {p(3) && (
+          <div className="sc-pop sc-float" style={{ ["--d" as string]: "220ms", ["--f" as string]: "-3s", position: "absolute", left: "1cqw", top: "0cqw", rotate: "-7deg" } as React.CSSProperties}>
+            <Tape L={L} w="12cqw" rot={8} style={{ top: "-1.6cqw", left: "7cqw" }} />
+            <Foto src={p(3)} L={L} style={{ ...foto, width: "26cqw", height: "20cqw" }} />
+          </div>
+          )}
           <div className="sc-pop sc-float" style={{ ["--d" as string]: "300ms", ["--f" as string]: "0s", position: "absolute", left: 0, top: "20cqw", rotate: "-3deg" } as React.CSSProperties}>
             <Foto src={p(0)} L={L} style={{ ...foto, width: "44cqw", height: "54cqw" }} />
           </div>
