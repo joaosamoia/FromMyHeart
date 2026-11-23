@@ -10,6 +10,11 @@
 //   /retrospectiva/exemplo                    → Kraft Polaroid (padrão)
 //   /retrospectiva/exemplo?tema=scrap-sol     → Colagem Sol
 //   /retrospectiva/exemplo?tema=retro-paixao  → Colorido
+//
+// Temas novos, cada um com a sua página separada:
+//   /retrospectiva/exemplo/violeta   → Clássico Violeta
+//   /retrospectiva/exemplo/te-amo    → Colagem Te Amo
+//   /retrospectiva/exemplo/aquarela  → Aquarela Azul
 
 import type { Metadata } from "next";
 import RetroStories from "@/components/RetroStories";
