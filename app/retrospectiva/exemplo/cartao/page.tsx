@@ -15,7 +15,7 @@ export default async function CartaoExemplo({ searchParams }: { searchParams: Pr
       modelo={modelo}
       frase={frase}
       baseHref={`/retrospectiva/exemplo/cartao${tema ? `?tema=${tema}` : ""}`}
-      page={{ theme: tema || "scrap-kraft", retroYear: ano, retroNameA: "Julia", retroNameB: "João", retroCover: "/exemplo/foto-1.jpg", startDate: "2024-03-10" }}
+      page={{ theme: tema || "scrap-kraft", retroYear: ano, retroNameA: "Julia", retroNameB: "João", retroCover: "/exemplo/capa.jpg", startDate: "2024-03-10" }}
     />
   );
 }
