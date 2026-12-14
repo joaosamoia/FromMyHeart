@@ -23,7 +23,8 @@ import CouplePageContent, { THEMES, getTheme, MOMENT_ICONS } from "@/components/
 import DatePage, { DATE_TEMPLATES, type DateTemplateId } from "@/components/DatePage";
 import { BR, D_FONT, BRAND_CSS, Blobs, Logo } from "@/components/brand";
 import { track, eventoEtapa, slugEtapa, type Produto } from "@/lib/funil";
-import { CHECKOUT, montarCheckout } from "@/lib/checkout";
+import { CHECKOUT, montarCheckout, ehCakto } from "@/lib/checkout";
+import { afiliadoGuardado } from "@/lib/afiliado";
 import { LIMITES_RETRO, PRECO_RETRO, type PlanoRetro } from "@/lib/plano";
 
 const MESES_CURTO = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
@@ -51,7 +52,9 @@ function checkoutUrl(base: string, d: { slug: string; buyerName?: string; buyerE
     if (/^[A-Za-z0-9]{3,25}$/.test(daUrl)) localStorage.setItem("fmh_cupom", daUrl.toUpperCase());
     cupom = localStorage.getItem("fmh_cupom") ?? "";
   } catch {}
-  return montarCheckout(base, d, cupom ? { coupon: cupom } : {});
+  // código de afiliado guardado quando a pessoa chegou pelo link dele (só a Cakto usa)
+  const afiliado = ehCakto(base) ? afiliadoGuardado() : "";
+  return montarCheckout(base, d, { ...(cupom ? { coupon: cupom } : {}), ...(afiliado ? { affiliate: afiliado } : {}) });
 }
 
 const PRICES = { "1dia": 24.9, eterno: 39.9, astral: 10, qr: 4.9, date: 19.9 };
