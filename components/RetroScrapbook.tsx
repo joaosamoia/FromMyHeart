@@ -362,7 +362,12 @@ export default function RetroScrapbook({ page, variant, compact = false, corte }
           </Sheet>
         )}
 
-        {stats.length > 0 && (
+        {variant === "natal" ? (
+          // no Natal, os "números do casal" viram um joguinho: adivinhar o que eu mais amo em você
+          <Sheet L={L} bg={L.paper2} edge seed="w4">
+            <PalavraSecreta L={L} palavra={page.retroPalavra} nameA={nameA} />
+          </Sheet>
+        ) : stats.length > 0 && (
           <Sheet L={L} bg={variant === "sol" ? L.paper : L.paper2} edge seed="w4" stickers={L.stickers ? "s4" : undefined}>
             <Receipt L={L} stats={stats} year={year} nameA={nameA} nameB={nameB} />
           </Sheet>
@@ -1405,6 +1410,207 @@ function TimelineItemNatal({ L, m, i, total, year }: { L: Look; m: { month: numb
   );
 }
 
+
+// ───────── palavra secreta (Natal) ─────────
+// Joguinho tipo "termo": a pessoa que recebeu tenta adivinhar o que mais amam
+// nela. Verde = letra no lugar, amarelo = tem na palavra, escuro = não tem.
+// Sem dicionário: qualquer tentativa vale. Acentos não importam (SORRISO = sorriso).
+export const PALAVRA_PADRAO = "SORRISO";
+export function normalizaPalavra(p?: string) {
+  const w = (p ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z]/g, "");
+  return w.length >= 3 && w.length <= 8 ? w : "";
+}
+const TENTATIVAS = 6;
+const TECLAS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+type Marca = "ok" | "tem" | "nao";
+function avalia(chute: string, alvo: string): Marca[] {
+  const res: Marca[] = Array(alvo.length).fill("nao");
+  const sobra: Record<string, number> = {};
+  for (let i = 0; i < alvo.length; i++) {
+    if (chute[i] === alvo[i]) res[i] = "ok";
+    else sobra[alvo[i]] = (sobra[alvo[i]] ?? 0) + 1;
+  }
+  for (let i = 0; i < alvo.length; i++) {
+    if (res[i] === "ok") continue;
+    if (sobra[chute[i]]) {
+      res[i] = "tem";
+      sobra[chute[i]]--;
+    }
+  }
+  return res;
+}
+const COR_MARCA: Record<Marca, string> = { ok: "#1F7A4D", tem: "#D9A32E", nao: "#3A2A2D" };
+
+function PalavraSecreta({ L, palavra, nameA }: { L: Look; palavra?: string; nameA: string }) {
+  const [ref, on] = useInView<HTMLDivElement>();
+  const alvo = normalizaPalavra(palavra) || PALAVRA_PADRAO;
+  const n = alvo.length;
+  const [chutes, setChutes] = useState<string[]>([]);
+  const [atual, setAtual] = useState("");
+  const [dica, setDica] = useState(false);
+  const [tremer, setTremer] = useState(false);
+  const acertou = chutes.includes(alvo);
+  const acabou = acertou || chutes.length >= TENTATIVAS;
+  const marcas = chutes.map((c) => avalia(c, alvo));
+  // a melhor marca de cada letra já tentada (pra pintar o teclado)
+  const teclado: Record<string, Marca> = {};
+  chutes.forEach((c, ci) =>
+    Array.from(c).forEach((ch, i) => {
+      const m = marcas[ci][i];
+      const antes = teclado[ch];
+      if (m === "ok" || (m === "tem" && antes !== "ok") || (!antes)) teclado[ch] = m;
+    })
+  );
+  const digita = (ch: string) => !acabou && atual.length < n && setAtual((a) => a + ch);
+  const apaga = () => !acabou && setAtual((a) => a.slice(0, -1));
+  const envia = () => {
+    if (acabou) return;
+    if (atual.length < n) {
+      setTremer(true);
+      setTimeout(() => setTremer(false), 450);
+      return;
+    }
+    setChutes((c) => [...c, atual]);
+    setAtual("");
+  };
+  const ouro = "linear-gradient(100deg,#B8893A 0%,#F3D58A 28%,#C9973F 52%,#F7E2A6 76%,#B8893A 100%)";
+  const cel = `${Math.min(10.4, 74 / n)}cqw`;
+  return (
+    <div ref={ref} className={on ? "sc-on" : undefined} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <div className="sc-in" style={{ ["--d" as string]: "0ms", fontFamily: "Inter, system-ui, sans-serif", fontWeight: 800, fontSize: "3.3cqw", letterSpacing: "0.3em", textTransform: "uppercase", color: L.softBg }}>
+        ★ um joguinho pra você ★
+      </div>
+      <div className="sc-pop" style={{ ["--d" as string]: "120ms", position: "relative", marginTop: "6cqw", width: "88cqw", background: "#F4EBDD", backgroundImage: NOISE, color: L.ink, padding: "7cqw 5cqw 6cqw", boxShadow: `2.4cqw 2.4cqw 0 ${L.paper}, 0 3cqw 6cqw rgba(0,0,0,.3)` }}>
+        <div style={{ fontFamily: "Inter, system-ui, sans-serif", fontWeight: 800, fontSize: "3.2cqw", letterSpacing: "0.2em", color: L.soft }}>PALAVRA SECRETA · {n} LETRAS</div>
+        <div style={{ display: "inline-block", marginTop: "4cqw", padding: "1.2cqw 3.4cqw", background: L.ink, color: "#FFF4E6", borderRadius: "1.6cqw", fontFamily: "Inter, system-ui, sans-serif", fontWeight: 800, fontSize: "3cqw", letterSpacing: "0.2em" }}>DICA</div>
+        <div style={{ fontFamily: ANTON, fontSize: "12.5cqw", lineHeight: 0.98, marginTop: "2.4cqw", textTransform: "uppercase" }}>
+          O que mais
+          <br />
+          amo em <span style={{ color: L.paper }}>você?</span>
+        </div>
+
+        {/* grade de tentativas */}
+        <div style={{ display: "grid", gap: "1.6cqw", marginTop: "6cqw", justifyContent: "center" }}>
+          {Array.from({ length: TENTATIVAS }).map((_, r) => {
+            const chute = r < chutes.length ? chutes[r] : r === chutes.length ? atual : "";
+            const feita = r < chutes.length;
+            return (
+              <div key={r} className={!feita && r === chutes.length && tremer ? "nt-shake" : undefined} style={{ display: "grid", gridTemplateColumns: `repeat(${n}, ${cel})`, gap: "1.6cqw" }}>
+                {Array.from({ length: n }).map((_, i) => {
+                  const ch = chute[i] ?? "";
+                  const m = feita ? marcas[r][i] : null;
+                  return (
+                    <div
+                      key={i}
+                      className={feita ? "nt-flip" : ch ? "nt-pop" : undefined}
+                      style={{
+                        ["--d" as string]: `${i * 110}ms`,
+                        height: cel, display: "grid", placeItems: "center", borderRadius: "1.6cqw",
+                        fontFamily: ANTON, fontSize: `calc(${cel} * .55)`, lineHeight: 1,
+                        background: m ? COR_MARCA[m] : ch ? "#FFFDF8" : "rgba(255,255,255,.55)",
+                        color: m ? "#FFF" : L.ink,
+                        border: m ? "none" : `0.5cqw solid ${ch ? L.ink : "rgba(42,11,16,.18)"}`,
+                        boxSizing: "border-box",
+                      } as React.CSSProperties}
+                    >
+                      {ch}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* legenda */}
+        <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "2cqw 4cqw", marginTop: "4.5cqw", fontFamily: "Inter, system-ui, sans-serif", fontWeight: 600, fontSize: "3cqw" }}>
+          {([["ok", "No lugar"], ["tem", "Tem na palavra"], ["nao", "Não tem"]] as [Marca, string][]).map(([m, t]) => (
+            <span key={m} style={{ display: "inline-flex", alignItems: "center", gap: "1.4cqw" }}>
+              <span style={{ width: "3.4cqw", height: "3.4cqw", borderRadius: "0.8cqw", background: COR_MARCA[m] }} />
+              {t}
+            </span>
+          ))}
+        </div>
+
+        {!acabou ? (
+          <>
+            {/* teclado */}
+            <div style={{ display: "grid", gap: "1.4cqw", marginTop: "5cqw" }}>
+              {TECLAS.map((linha, li) => (
+                <div key={li} style={{ display: "flex", justifyContent: "center", gap: "1cqw" }}>
+                  {li === 2 && (
+                    <button onClick={envia} aria-label="Enviar tentativa" style={{ flex: "0 0 auto", width: "12cqw", height: "11cqw", border: "none", borderRadius: "1.4cqw", background: L.paper, color: "#FFF", fontFamily: "Inter, system-ui, sans-serif", fontWeight: 800, fontSize: "2.8cqw", cursor: "pointer" }}>
+                      ENVIAR
+                    </button>
+                  )}
+                  {Array.from(linha).map((ch) => {
+                    const m = teclado[ch];
+                    return (
+                      <button key={ch} onClick={() => digita(ch)} style={{ flex: "0 0 auto", width: "6.6cqw", height: "11cqw", border: "none", borderRadius: "1.4cqw", background: m ? COR_MARCA[m] : "#FFFDF8", color: m ? "#FFF" : L.ink, fontFamily: "Inter, system-ui, sans-serif", fontWeight: 700, fontSize: "4cqw", cursor: "pointer", boxShadow: "0 .5cqw 0 rgba(42,11,16,.15)", padding: 0 }}>
+                        {ch}
+                      </button>
+                    );
+                  })}
+                  {li === 2 && (
+                    <button onClick={apaga} aria-label="Apagar letra" style={{ flex: "0 0 auto", width: "10cqw", height: "11cqw", border: "none", borderRadius: "1.4cqw", background: "#E5D8C6", color: L.ink, fontSize: "4.6cqw", cursor: "pointer", padding: 0 }}>
+                      ⌫
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div style={{ textAlign: "center", marginTop: "4.5cqw", minHeight: "6cqw" }}>
+              {dica ? (
+                <span style={{ fontFamily: KALAM, fontWeight: 700, fontSize: "5.2cqw", color: L.paper }}>
+                  começa com “{alvo[0]}” e termina com “{alvo[n - 1]}” ♥
+                </span>
+              ) : (
+                chutes.length >= 2 && (
+                  <button onClick={() => setDica(true)} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: KALAM, fontSize: "5cqw", color: L.soft, textDecoration: "underline", textUnderlineOffset: "1cqw" }}>
+                    quer uma dica?
+                  </button>
+                )
+              )}
+            </div>
+          </>
+        ) : (
+          <div className="nt-pop" style={{ ["--d" as string]: `${n * 110 + 250}ms`, marginTop: "6cqw", textAlign: "center" } as React.CSSProperties}>
+            <div style={{ fontFamily: ANTON, fontSize: "10cqw", lineHeight: 1, textTransform: "uppercase", color: acertou ? "#1F7A4D" : L.paper }}>
+              {acertou ? "Acertou! ♥" : "Era essa:"}
+            </div>
+            <div style={{ display: "inline-block", marginTop: "3cqw", padding: "2cqw 5cqw", background: ouro, color: "#3A0610", fontFamily: ANTON, fontSize: "9cqw", letterSpacing: "0.08em", borderRadius: "2cqw" }}>{alvo}</div>
+            <div style={{ fontFamily: KALAM, fontWeight: 700, fontSize: "5.6cqw", lineHeight: 1.25, marginTop: "4cqw" }}>
+              {acertou ? `é isso que eu mais amo em você, ${nameA}.` : `é o que eu mais amo em você, ${nameA}.`}
+              <br />
+              (mas a lista é bem maior ♥)
+            </div>
+          </div>
+        )}
+        {acertou && <Confete />}
+      </div>
+    </div>
+  );
+}
+
+// chuva de coraçõezinhos e estrelas quando acerta
+function Confete() {
+  const r = rng("confete");
+  const cores = ["#D7262E", "#F2C14E", "#1F7A4D", "#FFFFFF", "#8E1424"];
+  return (
+    <div aria-hidden style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
+      {Array.from({ length: 26 }).map((_, i) => {
+        const c = cores[i % cores.length];
+        const st = { position: "absolute", left: `${r() * 100}%`, top: "-6cqw", ["--d" as string]: `${r() * 0.8}s`, ["--x" as string]: `${(r() - 0.5) * 30}cqw` } as React.CSSProperties;
+        return i % 2 ? (
+          <span key={i} className="nt-conf" style={st}><Heart color={c} size={`${3 + r() * 3}cqw`} /></span>
+        ) : (
+          <span key={i} className="nt-conf" style={st}><Star color={c} size={`${3 + r() * 3}cqw`} /></span>
+        );
+      })}
+    </div>
+  );
+}
+
 // ───────── peças de colagem ─────────
 function Sheet({ L, bg, children, edge, stickers, seed: seedProp }: { L: Look; bg: string; children: React.ReactNode; edge?: boolean; stickers?: string; seed?: string }) {
   const seed = bg;
@@ -1707,6 +1913,14 @@ const CSS = `
 .nt-open .nt-flap { transform: rotateX(180deg); z-index: 0 !important; }
 .nt-open .nt-card { transform: translateY(-58%); }
 .nt-fade { transition: opacity .5s ease; }
+@keyframes ntFlip { 0% { transform: rotateX(0) } 50% { transform: rotateX(90deg) } 100% { transform: rotateX(0) } }
+.nt-flip { animation: ntFlip .5s ease both; animation-delay: var(--d, 0ms); }
+@keyframes ntPop { 0% { scale: .6; opacity: 0 } 70% { scale: 1.08 } 100% { scale: 1; opacity: 1 } }
+.nt-pop { animation: ntPop .35s ease-out both; animation-delay: var(--d, 0ms); }
+@keyframes ntShake { 0%,100% { translate: 0 } 20%,60% { translate: -2cqw } 40%,80% { translate: 2cqw } }
+.nt-shake { animation: ntShake .4s ease; }
+@keyframes ntConf { 0% { translate: 0 0; rotate: 0deg; opacity: 1 } 100% { translate: var(--x, 0) 160cqw; rotate: 540deg; opacity: 0 } }
+.nt-conf { animation: ntConf 2.6s cubic-bezier(.3,.5,.6,1) both; animation-delay: var(--d, 0s); }
 .nt-open .nt-fade { opacity: 0; }
 @keyframes scSnow { 0% { translate: 0 0; opacity: 0 } 10% { opacity: 1 } 100% { translate: 3cqw 120cqw; opacity: 0 } }
 .sc-snow { animation: scSnow var(--t, 9s) linear infinite; animation-delay: var(--d, 0s); }
@@ -1722,5 +1936,6 @@ const CSS = `
   .sc-in, .sc-pop { transition: none !important; opacity: 1 !important; translate: none !important; scale: none !important; }
   .sc-beat, .sc-spin, .sc-twinkle, .sc-gold, .sc-float, .sc-rise, .sc-fly, .sc-wing, .sc-fall, .sc-vinil, .sc-snow, .sc-swing { animation: none !important; }
   .nt-seal, .nt-flap, .nt-card { transition: none !important; }
+  .nt-flip, .nt-pop, .nt-shake, .nt-conf { animation: none !important; }
 }
 `;

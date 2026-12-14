@@ -68,6 +68,7 @@ export function cortarParaPrevia(page: Doc): { publico: Doc; trancado: Trancado 
     retroPromises: [],
     message: "",
     retroVoucher: "",
+    retroPalavra: "",
   };
 
   return {
