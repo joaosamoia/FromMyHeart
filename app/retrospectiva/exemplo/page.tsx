@@ -9,6 +9,7 @@
 //   /retrospectiva/exemplo                    → Kraft Polaroid (padrão)
 //   /retrospectiva/exemplo?tema=scrap-sol     → Colagem Sol
 //   /retrospectiva/exemplo?tema=retro-paixao  → Colorido
+//   /retrospectiva/exemplo?tema=natal-vermelho → Natal Vermelho
 
 import type { Metadata } from "next";
 import RetroStories from "@/components/RetroStories";

@@ -29,7 +29,7 @@ import RetroStarMap, { STARMAP_COLORS } from "@/components/RetroStarMap";
 import RetroMoon, { MOON_COLORS, faseDaLua, FRASE_LUA } from "@/components/RetroMoon";
 
 type Doc = Partial<CouplePageDoc> & { slug?: string };
-export type ScrapVariant = "sol" | "kraft" | "violeta" | "teamo" | "aquarela";
+export type ScrapVariant = "sol" | "kraft" | "violeta" | "teamo" | "aquarela" | "natal";
 const PREMIUM: ScrapVariant[] = ["violeta", "teamo", "aquarela"];
 
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
@@ -49,6 +49,10 @@ const PLAYFAIR = "'Playfair Display', Georgia, serif";
 const SCRIPT = "'Pinyon Script', cursive";
 const MAO = "'Homemade Apple', 'Caveat', cursive";
 const FONTES_PREMIUM = "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Pinyon+Script&family=Homemade+Apple&display=swap";
+// Natal Vermelho: letras grossas e condensadas (Anton) + legenda à mão (Kalam)
+const ANTON = "'Anton', 'Bebas Neue', Impact, 'Arial Narrow', sans-serif";
+const KALAM = "'Kalam', 'Caveat', cursive";
+const FONTES_NATAL = "https://fonts.googleapis.com/css2?family=Anton&family=Kalam:wght@400;700&display=swap";
 
 type LookBase = {
   paper: string; paper2: string; paper2Dark: string; ink: string; soft: string; accent: string;
@@ -59,6 +63,9 @@ type LookBase = {
   washBlend?: React.CSSProperties["mixBlendMode"];
   gold?: boolean; // títulos com brilho dourado
   stickers?: boolean;
+  snow?: boolean; // neve caindo nas seções (Natal)
+  accentOnBg?: string; // destaque escrito direto no fundo (quando o accent não contrasta com ele)
+  band?: string; // faixa do topo da fita cassete
 };
 
 const LOOK: Record<ScrapVariant, LookBase> = {
@@ -144,6 +151,25 @@ const LOOK: Record<ScrapVariant, LookBase> = {
     onBg: "#2C3E5C", softBg: "#4E6488",
     washes: ["rgba(111,160,222,.5)", "rgba(160,195,240,.5)", "rgba(130,175,230,.42)"],
     washBlend: "multiply",
+  },
+  // Natal Vermelho: vermelho, creme e vinho, letras grandes e neve
+  natal: {
+    paper: "#D7262E",
+    paper2: "#6E0E1A",
+    paper2Dark: "#560A14",
+    ink: "#2A0B10",
+    soft: "#7A3A40",
+    accent: "#8E1424",
+    tape: "rgba(246, 236, 220, .92)",
+    tape2: "rgba(242, 193, 78, .88)",
+    heart: "#D7262E",
+    heart2: "#1F6B45",
+    heart3: "#F2C14E",
+    hand: KALAM, type: "Inter, system-ui, sans-serif", serif: ANTON,
+    onBg: "#FFF4E6", softBg: "#FFD6C9",
+    snow: true,
+    accentOnBg: "#FFD98A",
+    band: "#F6D3CC",
   },
 };
 type Look = LookBase;
@@ -287,6 +313,7 @@ export default function RetroScrapbook({ page, variant, compact = false, corte }
       {PREMIUM.includes(variant) && (
         <link rel="stylesheet" href={FONTES_PREMIUM} precedence="default" />
       )}
+      {variant === "natal" && <link rel="stylesheet" href={FONTES_NATAL} precedence="default" />}
       {L.washes && (
         <svg aria-hidden width="0" height="0" style={{ position: "absolute" }}>
           <filter id="sc-aq" x="-30%" y="-30%" width="160%" height="160%">
@@ -305,6 +332,8 @@ export default function RetroScrapbook({ page, variant, compact = false, corte }
           <HeroTeAmo L={L} year={year} nameA={nameA} nameB={nameB} photos={photos} opened={opened} compact={compact} />
         ) : variant === "aquarela" ? (
           <HeroAquarela L={L} year={year} nameA={nameA} nameB={nameB} photos={photos} opened={opened} compact={compact} />
+        ) : variant === "natal" ? (
+          <HeroNatal L={L} year={year} nameA={nameA} nameB={nameB} photos={photos} opened={opened} compact={compact} />
         ) : (
           <HeroKraft L={L} year={year} nameA={nameA} nameB={nameB} photos={photos} opened={opened} compact={compact} />
         )}
@@ -319,7 +348,7 @@ export default function RetroScrapbook({ page, variant, compact = false, corte }
 
         {months.length > 0 && (
           <Sheet L={L} bg={variant === "sol" ? L.paper : L.paper2} edge seed="w2" stickers={L.stickers ? "s2" : undefined}>
-            <Timeline L={L} months={months} year={year} variant={variant} />
+            {variant === "natal" ? <TimelineNatal L={L} months={months} year={year} /> : <Timeline L={L} months={months} year={year} variant={variant} />}
           </Sheet>
         )}
 
@@ -937,7 +966,7 @@ function Mixtape({ L, songs, year, nameA, nameB }: { L: Look; songs: RetroSong[]
       <Label L={L}>a nossa trilha sonora</Label>
       {/* fita cassete */}
       <div className="sc-pop" style={{ ["--d" as string]: "150ms", position: "relative", marginTop: "7cqw", width: "74cqw", aspectRatio: "1.6", background: "#2E2A2B", borderRadius: "3cqw", boxShadow: "0 2cqw 5cqw rgba(0,0,0,.3)", transform: "rotate(-2deg)", padding: "4cqw" }}>
-        <div style={{ position: "relative", height: "62%", background: "#FFFDF8", color: L.ink, borderRadius: "1.5cqw", padding: "2cqw 3cqw", backgroundImage: `linear-gradient(${L.gold ? "#E9C877" : L.paper2} 0 22%, transparent 22%)` }}>
+        <div style={{ position: "relative", height: "62%", background: "#FFFDF8", color: L.ink, borderRadius: "1.5cqw", padding: "2cqw 3cqw", backgroundImage: `linear-gradient(${L.band ?? (L.gold ? "#E9C877" : L.paper2)} 0 22%, transparent 22%)` }}>
           <div style={{ fontFamily: L.hand, fontWeight: 700, fontSize: "6.2cqw", lineHeight: 1, textAlign: "left" }}>nossa mixtape {year}</div>
           <div style={{ position: "absolute", left: "16%", right: "16%", top: "48%", height: "36%", background: "#3A3536", borderRadius: 99, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 3cqw" }}>
             {[0, 1].map((k) => (
@@ -1064,7 +1093,7 @@ function Final({ L, year, nameA, nameB, voucher, comVale = true }: { L: Look; ye
     <div ref={ref} className={on ? "sc-on" : undefined} style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
       <div className="sc-in" style={{ ["--d" as string]: "0ms", fontFamily: L.hand, fontSize: "8cqw" }}>e o melhor ainda vem aí...</div>
       <div className="sc-pop" style={{ ["--d" as string]: "200ms", fontFamily: L.serif, fontSize: "17cqw", lineHeight: 1, marginTop: "2cqw" }}>
-        que venha <span style={{ color: L.accent }}>{year + 1}</span>
+        que venha <span style={{ color: L.accentOnBg ?? L.accent }}>{year + 1}</span>
       </div>
 
       {comVale && (
@@ -1137,6 +1166,157 @@ function Final({ L, year, nameA, nameB, voucher, comVale = true }: { L: Look; ye
   );
 }
 
+
+// ───────── Natal Vermelho ─────────
+// neve caindo (bolinhas brancas que descem devagar)
+function Snow({ seed, n = 12 }: { seed: string; n?: number }) {
+  const r = rng(seed + "neve");
+  return (
+    <div aria-hidden style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", zIndex: 1 }}>
+      {Array.from({ length: n }).map((_, i) => {
+        const s = 1 + r() * 1.8;
+        return (
+          <span
+            key={i}
+            className="sc-snow"
+            style={{ position: "absolute", left: `${r() * 100}%`, top: `${-5 + r() * 60}%`, width: `${s}cqw`, height: `${s}cqw`, borderRadius: "50%", background: "#FFFFFF", opacity: 0.55 + r() * 0.35, filter: "blur(.15cqw)", ["--d" as string]: `${-r() * 9}s`, ["--t" as string]: `${7 + r() * 5}s` } as React.CSSProperties}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+// bolinha de árvore pendurada num fio
+function Ornament({ color, size, line, style }: { color: string; size: string; line: string; style?: React.CSSProperties }) {
+  return (
+    <div aria-hidden className="sc-swing" style={{ position: "absolute", top: 0, display: "flex", flexDirection: "column", alignItems: "center", transformOrigin: "top center", ...style }}>
+      <span style={{ width: "0.35cqw", height: line, background: "rgba(255,244,230,.65)" }} />
+      <span style={{ width: `calc(${size} * .32)`, height: `calc(${size} * .2)`, background: "linear-gradient(90deg,#B8893A,#F3D58A,#B8893A)", borderRadius: "0.4cqw 0.4cqw 0 0" }} />
+      <span style={{ width: size, height: size, borderRadius: "50%", background: `radial-gradient(circle at 32% 30%, rgba(255,255,255,.75), ${color} 38%, rgba(0,0,0,.35) 100%)`, boxShadow: "0 1.2cqw 2.4cqw rgba(0,0,0,.3)" }} />
+    </div>
+  );
+}
+
+function HeroNatal({ L, year, nameA, nameB, photos, opened, compact }: { L: Look; year: number; nameA: string; nameB: string; photos: string[]; opened: boolean; compact: boolean }) {
+  const [ref, inView] = useInView<HTMLElement>();
+  const on = opened && inView;
+  const p = (i: number) => photos[i]; // sem repetir foto: lugar sem foto some
+  return (
+    <section ref={ref} className={on ? "sc-on" : undefined} style={{ position: "relative", minHeight: compact ? 560 : "100svh", overflow: "hidden", backgroundColor: L.paper, backgroundImage: NOISE, padding: "26cqw 6cqw 12cqw", display: "flex", flexDirection: "column", alignItems: "center", color: L.onBg }}>
+      <Snow seed="hero-natal" n={18} />
+      <Ornament color="#F2C14E" size="9cqw" line="10cqw" style={{ left: "8cqw", ["--d" as string]: "0s" } as React.CSSProperties} />
+      <Ornament color="#6E0E1A" size="7cqw" line="17cqw" style={{ left: "22cqw", ["--d" as string]: "-1.3s" } as React.CSSProperties} />
+      <Ornament color="#FFF4E6" size="8cqw" line="6cqw" style={{ right: "20cqw", ["--d" as string]: "-.6s" } as React.CSSProperties} />
+      <Ornament color="#F2C14E" size="10cqw" line="14cqw" style={{ right: "6cqw", ["--d" as string]: "-2s" } as React.CSSProperties} />
+
+      {/* o ano gigante, apagadinho no fundo */}
+      <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: "92cqw", textAlign: "center", fontFamily: ANTON, fontSize: "62cqw", lineHeight: 0.8, color: "rgba(110,14,26,.28)", letterSpacing: "-0.02em", userSelect: "none" }}>{year}</div>
+
+      <div style={{ position: "relative", zIndex: 2, width: "100%", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
+        <div className="sc-in" style={{ ["--d" as string]: "0ms", fontFamily: "Inter, system-ui, sans-serif", fontWeight: 800, fontSize: "3.3cqw", letterSpacing: "0.3em", textTransform: "uppercase" }}>
+          ★ a nossa retrospectiva ★
+        </div>
+        <div className="sc-pop" style={{ ["--d" as string]: "120ms", fontFamily: ANTON, fontSize: "21cqw", lineHeight: 0.92, marginTop: "3cqw", textTransform: "uppercase" }}>
+          Nosso <span style={{ color: L.paper2 }}>{year}</span>
+        </div>
+
+        <div className="sc-pop" style={{ ["--d" as string]: "300ms", position: "relative", marginTop: "7cqw" }}>
+          <div style={{ position: "relative", width: "72cqw", background: "#FFFEFA", padding: "3cqw 3cqw 4cqw", boxShadow: `2.4cqw 2.4cqw 0 ${L.paper2}, 0 3cqw 6cqw rgba(0,0,0,.3)`, transform: "rotate(-3deg)" }}>
+            <div style={{ width: "100%", aspectRatio: "4/5", overflow: "hidden" }}>
+              <Foto src={p(0)} L={L} style={{ width: "100%", height: "100%" }} />
+            </div>
+            <div style={{ paddingTop: "3cqw", fontFamily: KALAM, fontWeight: 700, fontSize: "6.4cqw", lineHeight: 1.1, color: L.ink }}>pra {nameA}, com amor ♥</div>
+          </div>
+          {/* laço de presente no canto da foto */}
+          <svg aria-hidden viewBox="0 0 64 44" style={{ position: "absolute", top: "-6cqw", right: "-5cqw", width: "22cqw", transform: "rotate(14deg)", filter: "drop-shadow(0 1cqw 1.4cqw rgba(0,0,0,.3))" }}>
+            <path d="M32 22 C 18 4, 2 6, 6 18 C 9 28, 24 26, 32 22 Z" fill="#F2C14E" stroke="#B8893A" strokeWidth="1.5" />
+            <path d="M32 22 C 46 4, 62 6, 58 18 C 55 28, 40 26, 32 22 Z" fill="#F2C14E" stroke="#B8893A" strokeWidth="1.5" />
+            <path d="M30 24 L 22 42 L 28 40 L 31 44 L 33 26 Z" fill="#E0AE3C" />
+            <path d="M34 24 L 42 42 L 36 40 L 33 44 L 31 26 Z" fill="#E0AE3C" />
+            <circle cx="32" cy="22" r="5" fill="#E0AE3C" stroke="#B8893A" strokeWidth="1.5" />
+          </svg>
+          {p(1) && (
+            <div className="sc-in" style={{ ["--d" as string]: "650ms", position: "absolute", left: "-11cqw", top: "34cqw" }}>
+              <Polaroid src={p(1)} w="26cqw" rot={-9} L={L} />
+            </div>
+          )}
+        </div>
+
+        <div className="sc-in" style={{ ["--d" as string]: "500ms", fontFamily: ANTON, fontSize: "12cqw", lineHeight: 1, marginTop: "11cqw", textTransform: "uppercase" }}>
+          {nameA} <span style={{ color: L.accentOnBg }}>&amp;</span> {nameB}
+        </div>
+        <div className="sc-in" style={{ ["--d" as string]: "700ms", fontFamily: KALAM, fontSize: "5.6cqw", lineHeight: 1.3, marginTop: "3cqw", maxWidth: "80cqw" }}>
+          tudo o que vivemos esse ano, embrulhado pra você.
+        </div>
+        <ScrollHint L={L} />
+      </div>
+    </section>
+  );
+}
+
+function TimelineNatal({ L, months, year }: { L: Look; months: { month: number; title: string; photo?: string }[]; year: number }) {
+  const [ref, on] = useInView<HTMLDivElement>();
+  return (
+    <div>
+      <div ref={ref} className={on ? "sc-on" : undefined} style={{ textAlign: "center" }}>
+        <div className="sc-in" style={{ ["--d" as string]: "0ms", fontFamily: "Inter, system-ui, sans-serif", fontWeight: 800, fontSize: "3.3cqw", letterSpacing: "0.3em", textTransform: "uppercase", color: L.softBg }}>
+          a nossa linha do tempo
+        </div>
+        <div className="sc-pop" style={{ ["--d" as string]: "120ms", fontFamily: ANTON, fontSize: "13cqw", lineHeight: 0.95, marginTop: "3cqw", textTransform: "uppercase" }}>
+          {year}, <span style={{ color: L.accentOnBg }}>mês a mês</span>
+        </div>
+      </div>
+      <div style={{ margin: "12cqw -6cqw -16cqw" }}>
+        {months.map((m, i) => (
+          <TimelineItemNatal key={`${m.month}-${i}`} L={L} m={m} i={i} total={months.length} year={year} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TimelineItemNatal({ L, m, i, total, year }: { L: Look; m: { month: number; title: string; photo?: string }; i: number; total: number; year: number }) {
+  const [ref, on] = useInView<HTMLDivElement>();
+  const claro = i % 2 === 1; // alterna vermelho e creme
+  const bg = claro ? "#F4EBDD" : L.paper;
+  const fg = claro ? L.ink : L.onBg;
+  const ano = claro ? L.paper : L.paper2;
+  const mes = (MESES[m.month] ?? "").slice(0, 3).toUpperCase();
+  const pad = (x: number) => String(x).padStart(2, "0");
+  const rot = i % 2 ? 2.5 : -2.5;
+  return (
+    <div ref={ref} className={on ? "sc-on" : undefined} style={{ position: "relative", overflow: "hidden", backgroundColor: bg, backgroundImage: NOISE, color: fg, padding: "14cqw 7cqw 16cqw" }}>
+      {!claro && <Snow seed={`tl${i}`} n={7} />}
+      {/* número do mês gigante, apagadinho */}
+      <div aria-hidden style={{ position: "absolute", right: "-4cqw", top: "34cqw", fontFamily: ANTON, fontSize: "70cqw", lineHeight: 0.8, color: claro ? "rgba(215,38,46,.08)" : "rgba(110,14,26,.22)", userSelect: "none" }}>{pad(m.month + 1)}</div>
+      <div style={{ position: "relative", zIndex: 2 }}>
+        <div className="sc-in" style={{ ["--d" as string]: "0ms", fontFamily: "Inter, system-ui, sans-serif", fontWeight: 800, fontSize: "3.2cqw", letterSpacing: "0.28em", opacity: 0.85 }}>
+          CAPÍTULO {pad(i + 1)} DE {pad(total)}
+        </div>
+        <div className="sc-in" style={{ ["--d" as string]: "100ms", fontFamily: ANTON, fontSize: "15cqw", lineHeight: 1, marginTop: "1.5cqw" }}>
+          {mes} <span style={{ color: ano }}>{year}</span>
+        </div>
+        <div className="sc-pop" style={{ ["--d" as string]: "220ms", display: "flex", justifyContent: "center", marginTop: "5cqw" }}>
+          {m.photo ? (
+            <div style={{ width: "78cqw", background: "#FFFEFA", padding: "3cqw 3cqw 4cqw", boxShadow: `2cqw 2cqw 0 ${claro ? L.paper : L.paper2}, 0 3cqw 6cqw rgba(0,0,0,.25)`, transform: `rotate(${rot}deg)` }}>
+              <div style={{ width: "100%", aspectRatio: "4/5", overflow: "hidden" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={m.photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+              </div>
+              {m.title && <div style={{ paddingTop: "3cqw", textAlign: "center", fontFamily: KALAM, fontWeight: 700, fontSize: "6cqw", lineHeight: 1.15, color: L.ink }}>{m.title}</div>}
+            </div>
+          ) : (
+            <div style={{ width: "78cqw", background: "#FFFEFA", color: L.ink, padding: "8cqw 6cqw", boxShadow: `2cqw 2cqw 0 ${claro ? L.paper : L.paper2}`, transform: `rotate(${rot}deg)`, textAlign: "center", fontFamily: KALAM, fontWeight: 700, fontSize: "7cqw", lineHeight: 1.2 }}>
+              {m.title}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ───────── peças de colagem ─────────
 function Sheet({ L, bg, children, edge, stickers, seed: seedProp }: { L: Look; bg: string; children: React.ReactNode; edge?: boolean; stickers?: string; seed?: string }) {
   const seed = bg;
@@ -1144,6 +1324,7 @@ function Sheet({ L, bg, children, edge, stickers, seed: seedProp }: { L: Look; b
     <section style={{ position: "relative", backgroundColor: bg, backgroundImage: NOISE, padding: "18cqw 6cqw 16cqw", color: L.onBg, overflow: L.washes ? "clip" : undefined, overflowClipMargin: L.washes ? "6cqw" : undefined }}>
       {L.washes && <Washes L={L} seed={seedProp ?? bg} />}
       {stickers && <Stickers L={L} seed={stickers} />}
+      {L.snow && <Snow seed={seed} n={10} />}
       {edge && <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: "-3.5cqw", height: "4cqw", backgroundColor: bg, backgroundImage: NOISE, clipPath: tornH(seed, true), zIndex: 1 }} />}
       <div style={{ position: "relative", zIndex: 2 }}>{children}</div>
     </section>
@@ -1434,6 +1615,10 @@ const CSS = `
 .sc-wing { transform-origin: center; animation: scWing .5s ease-in-out infinite; }
 .sc-fall { animation: scFall 6.5s linear infinite; animation-delay: var(--d, 0s); }
 .sc-vinil { animation: scVinil 6s linear infinite; }
+@keyframes scSnow { 0% { translate: 0 0; opacity: 0 } 10% { opacity: 1 } 100% { translate: 3cqw 120cqw; opacity: 0 } }
+.sc-snow { animation: scSnow var(--t, 9s) linear infinite; animation-delay: var(--d, 0s); }
+@keyframes scSwing { 0%,100% { rotate: -5deg } 50% { rotate: 5deg } }
+.sc-swing { animation: scSwing 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
 .sc-beat { animation: scBeat 1.6s ease-in-out infinite; }
 .sc-spin { animation: scSpin 3s linear infinite; }
 .sc-in, .sc-pop { opacity: 0; transition: opacity .8s cubic-bezier(.2,.8,.2,1), translate .8s cubic-bezier(.2,.8,.2,1), scale .8s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0ms); }
@@ -1442,6 +1627,6 @@ const CSS = `
 .sc-on .sc-in, .sc-on .sc-pop { opacity: 1; translate: 0 0; scale: 1; }
 @media (prefers-reduced-motion: reduce) {
   .sc-in, .sc-pop { transition: none !important; opacity: 1 !important; translate: none !important; scale: none !important; }
-  .sc-beat, .sc-spin, .sc-twinkle, .sc-gold, .sc-float, .sc-rise, .sc-fly, .sc-wing, .sc-fall, .sc-vinil { animation: none !important; }
+  .sc-beat, .sc-spin, .sc-twinkle, .sc-gold, .sc-float, .sc-rise, .sc-fly, .sc-wing, .sc-fall, .sc-vinil, .sc-snow, .sc-swing { animation: none !important; }
 }
 `;

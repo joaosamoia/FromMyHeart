@@ -35,6 +35,7 @@ const VISUAIS: Record<string, string> = {
   "premium-violeta": "Clássico Violeta",
   "premium-teamo": "Colagem Te Amo",
   "premium-aquarela": "Aquarela Azul",
+  "natal-vermelho": "Natal Vermelho",
   "retro-paixao": "Colorido Paixão",
   "retro-neon": "Colorido Neon",
   "retro-por-do-sol": "Colorido Pôr do Sol",

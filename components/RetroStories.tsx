@@ -76,8 +76,9 @@ export const SCRAP_THEMES: Record<string, { name: string; desc: string; preview:
   "premium-violeta": { name: "Clássico Violeta", desc: "violeta e dourado, moldura, lacre de cera e polaroids", preview: "radial-gradient(circle at 70% 30%,#F3D58A 0 12%,transparent 13%),linear-gradient(135deg,#4A2270,#2E1046)" },
   "premium-teamo": { name: "Colagem Te Amo", desc: "fotos recortadas, letras TE AMO e aquarela de pôr do sol", preview: "radial-gradient(circle at 30% 35%,#F7A078,transparent 55%),radial-gradient(circle at 75% 70%,#E86E82,transparent 55%),#FBF1E8" },
   "premium-aquarela": { name: "Aquarela Azul", desc: "aquarela azul, bilhete rasgado, florzinhas e borboleta", preview: "radial-gradient(circle at 35% 40%,#6FA0DE,transparent 55%),radial-gradient(circle at 75% 70%,#A2C3EF,transparent 55%),#F8FAFD" },
+  "natal-vermelho": { name: "Natal Vermelho", desc: "vermelho, creme e vinho, letras grandes, neve e bolinhas de Natal", preview: "radial-gradient(circle at 78% 30%,#F2C14E 0 9%,transparent 10%),linear-gradient(90deg,#D7262E 60%,#6E0E1A 60%)" },
 };
-const PREMIUM_VARIANT: Record<string, "violeta" | "teamo" | "aquarela"> = { "premium-violeta": "violeta", "premium-teamo": "teamo", "premium-aquarela": "aquarela" };
+const PREMIUM_VARIANT: Record<string, "violeta" | "teamo" | "aquarela" | "natal"> = { "premium-violeta": "violeta", "premium-teamo": "teamo", "premium-aquarela": "aquarela", "natal-vermelho": "natal" };
 export const DEFAULT_RETRO_THEME = "scrap-kraft";
 const getRetroTheme = (id?: string) => RETRO_THEMES[id ?? ""] ?? RETRO_THEMES["retro-paixao"];
 
