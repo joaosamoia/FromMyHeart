@@ -57,6 +57,7 @@ export interface CouplePageDoc {
   retroPlano?: "essencial" | "completa";
   retroMesesEssencial?: number[]; // no Essencial: quais meses (0–11) a pessoa escolheu mostrar // Retrospectiva: Essencial (mais curta) ou Completa (com QR). Sem valor = Completa.
   retroVoucher?: string; // o que vale o "vale-date" do final (ex: "um jantar no nosso restaurante")
+  retroPalavra?: string; // tema Natal: "o que mais amo em você" — a palavra secreta que a pessoa adivinha (3 a 8 letras)
 
   // dados de contato do comprador (não exibidos na página pública)
   buyerName: string;
@@ -109,4 +110,5 @@ export const emptyCouplePageDoc = (): Omit<
   retroStats: [],
   retroPromises: [],
   retroVoucher: "",
+  retroPalavra: "",
 });

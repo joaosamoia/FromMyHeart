@@ -35,6 +35,7 @@ import {
 } from "./fluxo";
 import { musicLinkStatus, embedSrc, parseMusic } from "@/components/MusicDock";
 import RetroStories, { RETRO_THEMES, SCRAP_THEMES, DEFAULT_RETRO_THEME, MESES, RETRO_STAT_IDEAS } from "@/components/RetroStories";
+import { normalizaPalavra } from "@/components/RetroScrapbook";
 
 // Links da Kiwify e montagem do checkout ficam em lib/checkout.ts
 // (a prévia /previa também usa).
@@ -1508,6 +1509,7 @@ function RetroCoresStep({ d, setD, slugStatus }: any) {
         {Object.entries(SCRAP_THEMES).filter(([id]) => id.startsWith("natal-")).map(([id, t]) =>
           card(id, d.theme === id, <span style={{ width: 66, height: 46, borderRadius: 8, background: t.preview, flexShrink: 0, boxShadow: "inset 0 0 0 1px rgba(0,0,0,.08)" }} />, t.name, t.desc)
         )}
+        {d.theme === "natal-vermelho" && <PalavraSecretaInput d={d} setD={setD} />}
       </div>
       <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", color: P.sub, margin: "0 0 8px" }}>COLAGEM</div>
       <div style={{ display: "grid", gap: 10 }}>
@@ -1761,12 +1763,47 @@ function RetroMusicasStep({ d, setD, onPular }: any) {
   );
 }
 
+
+// Tema Natal: no lugar dos "números do casal", um joguinho onde a pessoa que
+// recebeu adivinha o que você mais ama nela. Aqui você escolhe a palavra.
+const PALAVRA_SUGESTOES = ["sorriso", "abraço", "olhar", "carinho", "risada", "jeito", "beijo", "cheiro"];
+function PalavraSecretaInput({ d, setD }: any) {
+  const valor: string = d.retroPalavra ?? "";
+  const limpo = normalizaPalavra(valor);
+  const invalida = valor.trim() !== "" && !limpo;
+  return (
+    <div style={{ padding: 14, borderRadius: 16, background: P.pinkSoft, border: `1.5px solid ${P.pinkBorder}` }}>
+      <div style={{ fontSize: 14, fontWeight: 700, color: P.ink }}>🎁 Palavra secreta</div>
+      <div style={{ fontSize: 12.5, color: P.sub, margin: "4px 0 10px", lineHeight: 1.45 }}>
+        No tema de Natal tem um joguinho: quem receber vai tentar adivinhar <b>o que você mais ama</b> nela(e). Escreva uma palavra só, de 3 a 8 letras.
+      </div>
+      <input className="qinput" value={valor} onChange={(e) => setD((s: any) => ({ ...s, retroPalavra: e.target.value.replace(/\s/g, "").slice(0, 8) }))} placeholder="sorriso" maxLength={8} style={inp} />
+      {invalida && <div style={{ fontSize: 12, color: "#C2185B", marginTop: 6 }}>Use só letras, de 3 a 8. Se ficar assim, vai a palavra “sorriso”.</div>}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+        {PALAVRA_SUGESTOES.map((t) => (
+          <button key={t} onClick={() => setD((s: any) => ({ ...s, retroPalavra: t }))} style={{ padding: "6px 10px", borderRadius: 99, border: `1px solid ${valor === t ? P.pinkBorder : P.cardBorder}`, background: valor === t ? "#fff" : "#fff", cursor: "pointer", fontSize: 12, fontWeight: valor === t ? 700 : 400, color: P.ink }}>
+            {t}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function RetroNumerosStep({ d, setD }: any) {
   const stats: RetroStat[] = d.retroStats ?? [];
   const update = (i: number, patch: Partial<RetroStat>) => setD((s: any) => ({ ...s, retroStats: (s.retroStats ?? []).map((x: RetroStat, j: number) => (j === i ? { ...x, ...patch } : x)) }));
   const add = (st: RetroStat = { value: "", label: "" }) => setD((s: any) => ({ ...s, retroStats: [...(s.retroStats ?? []), st].slice(0, 4) }));
   const remove = (i: number) => setD((s: any) => ({ ...s, retroStats: (s.retroStats ?? []).filter((_: any, j: number) => j !== i) }));
   const ideias = RETRO_STAT_IDEAS.filter((x) => !stats.some((s) => s.label === x.label));
+
+  if (d.theme === "natal-vermelho")
+    return (
+      <>
+        <Head title="O que você mais ama?" sub="No tema de Natal, essa parte vira um joguinho de adivinhar a palavra." />
+        <PalavraSecretaInput d={d} setD={setD} />
+      </>
+    );
 
   return (
     <>
