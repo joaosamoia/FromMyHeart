@@ -184,6 +184,9 @@ function CriarInner() {
   const rascunhoParam = sp.get("rascunho");
   const veioDaLandingDate = estiloParam === "date";
   const veioDaLandingRetro = estiloParam === "retro";
+  // ?tema= (ex.: vindo do /presente) já deixa o visual escolhido
+  const temaParam = sp.get("tema") ?? "";
+  const temaInicial = SCRAP_THEMES[temaParam] || RETRO_THEMES[temaParam] ? temaParam : DEFAULT_RETRO_THEME;
 
   const [step, setStep] = useState(veioDaLandingDate || veioDaLandingRetro ? 1 : 0);
   const [saving, setSaving] = useState(false);
@@ -198,7 +201,7 @@ function CriarInner() {
     ...emptyCouplePageDoc(),
     slug: "",
     ...(veioDaLandingDate ? { style: "date" as const } : {}),
-    ...(veioDaLandingRetro ? { style: "retro" as const, theme: DEFAULT_RETRO_THEME } : {}),
+    ...(veioDaLandingRetro ? { style: "retro" as const, theme: temaInicial } : {}),
   });
   const set = (k: keyof typeof d) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setD((s) => ({ ...s, [k]: e.target.value }));
@@ -558,7 +561,7 @@ function StepBody({ name, d, set, setD, saving, setSaving, error, setError, onBa
                 key={s.id}
                 onClick={() =>
                   setD((x: any) => {
-                    const isRetroTheme = /^(retro|scrap)-/.test(String(x.theme));
+                    const isRetroTheme = /^(retro|scrap|premium|natal)-/.test(String(x.theme));
                     const theme = s.id === "retro" ? (isRetroTheme ? x.theme : DEFAULT_RETRO_THEME) : isRetroTheme ? "branco-rosa" : x.theme;
                     return { ...x, style: s.id, theme };
                   })
