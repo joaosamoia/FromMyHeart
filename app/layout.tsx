@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import AfiliadoTracker from "@/components/AfiliadoTracker";
 
 export const metadata: Metadata = {
   title: "FromMyHeart",
@@ -22,7 +23,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <AfiliadoTracker />
+        {children}
+      </body>
     </html>
   );
 }

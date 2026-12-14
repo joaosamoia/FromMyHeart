@@ -16,7 +16,8 @@ export default function Presente({ page }: { page: Partial<CouplePageDoc> }) {
     track("retro", "bio_previa", { unico: true });
     // leva utm/src da bio junto pro /criar
     const q = new URLSearchParams(window.location.search);
-    q.delete("tema");
+    // o visual que a pessoa viu aqui já vem escolhido no /criar
+    if (page.theme) q.set("tema", page.theme);
     q.set("estilo", "retro");
     q.set("src", q.get("src") || "bio");
     setHref(`/criar?${q.toString()}`);
@@ -34,7 +35,7 @@ export default function Presente({ page }: { page: Partial<CouplePageDoc> }) {
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(t);
     };
-  }, []);
+  }, [page.theme]);
 
   // a barra fica embaixo: o player de música sobe pra não ficar escondido
   useEffect(() => {
