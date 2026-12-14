@@ -397,7 +397,9 @@ export default function RetroScrapbook({ page, variant, compact = false, corte }
         />
       )}
 
-      {!compact && <Cover L={L} variant={variant} year={year} nameA={nameA} nameB={nameB} opened={opened} onOpen={open} photo={photos[0]} />}
+      {!compact && (variant === "natal"
+        ? <CoverNatal L={L} year={year} nameA={nameA} nameB={nameB} opened={opened} onOpen={open} photo={photos[0]} />
+        : <Cover L={L} variant={variant} year={year} nameA={nameA} nameB={nameB} opened={opened} onOpen={open} photo={photos[0]} />)}
     </div>
   );
 }
@@ -446,6 +448,92 @@ function Cover({ L, variant, year, nameA, nameB, opened, onOpen, photo }: { L: L
       </div>
       <div style={{ marginTop: 40, fontFamily: L.hand, fontSize: 30, lineHeight: 1.1 }}>a nossa retrospectiva de {year}</div>
       <div style={{ marginTop: 22, display: "inline-flex", alignItems: "center", gap: 8, padding: "13px 26px", background: L.gold ? "linear-gradient(100deg,#B8893A,#F3D58A 45%,#C9973F)" : L.ink, color: L.gold ? "#2A1240" : "#FFF8EE", fontFamily: L.type, fontSize: 16, letterSpacing: 1, borderRadius: 3, boxShadow: "3px 4px 0 rgba(0,0,0,.2)", animation: "scPulse 1.8s ease-in-out infinite" }}>
+        toque para abrir ♥
+      </div>
+    </button>
+  );
+}
+
+
+// capa do Natal: envelope vermelho com borda dourada e lacre de cera.
+// Ao tocar: o lacre se desfaz, a aba abre, a cartinha sobe e só então a capa sai.
+function CoverNatal({ L, year, nameA, nameB, opened, onOpen, photo }: { L: Look; year: number; nameA: string; nameB: string; opened: boolean; onOpen: () => void; photo?: string }) {
+  const [abrindo, setAbrindo] = useState(false);
+  const abrir = () => {
+    if (abrindo) return;
+    setAbrindo(true);
+    const reduz = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(onOpen, reduz ? 0 : 1700);
+  };
+  const ouro = "linear-gradient(100deg,#B8893A 0%,#F3D58A 28%,#C9973F 52%,#F7E2A6 76%,#B8893A 100%)";
+  const ease = "cubic-bezier(.6,0,.2,1)";
+  return (
+    <button
+      onClick={abrir}
+      aria-hidden={opened}
+      tabIndex={opened ? -1 : 0}
+      aria-label={`Abrir a retrospectiva de ${nameB} pra ${nameA}`}
+      className={abrindo ? "nt-open" : undefined}
+      style={{
+        position: "fixed", inset: 0, zIndex: 50, border: "none", cursor: "pointer", padding: 28,
+        background: "radial-gradient(120% 80% at 50% 40%, #A3162A 0%, #6E0E1A 55%, #3A0610 100%)",
+        color: L.onBg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+        transform: opened ? "translateY(-105%)" : "none", transition: "transform 1s cubic-bezier(.7,0,.25,1)",
+        pointerEvents: opened ? "none" : "auto", overflow: "hidden", fontFamily: BODY,
+      }}
+    >
+      <div style={{ position: "absolute", inset: 0, containerType: "inline-size" }}>
+        <Snow seed="capa-natal" n={22} />
+        {[[8, 12, 3.2], [86, 9, 2.6], [14, 78, 2.4], [90, 70, 3], [50, 6, 2], [72, 88, 2.2]].map(([x, y, sz], i) => (
+          <Sparkle key={i} color="#F3D58A" size={`${sz}cqw`} style={{ left: `${x}%`, top: `${y}%`, ["--d" as string]: `${-i * 0.7}s` } as React.CSSProperties} />
+        ))}
+      </div>
+
+      <div className="nt-fade" style={{ position: "relative", fontFamily: "Inter, system-ui, sans-serif", fontWeight: 800, fontSize: 12, letterSpacing: "0.34em", textTransform: "uppercase", background: ouro, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", marginBottom: 34 }}>
+        ★ um presente pra você ★
+      </div>
+
+      {/* envelope */}
+      <div style={{ position: "relative", width: "min(80vw, 340px)", aspectRatio: "1.42", perspective: 1100 }}>
+        {/* cartinha (sobe ao abrir) */}
+        <div className="nt-card" style={{ position: "absolute", left: "7%", right: "7%", top: "8%", bottom: "6%", background: "#FBF4E8", borderRadius: 4, boxShadow: "0 6px 18px rgba(0,0,0,.25)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, transition: `transform 1s ${ease} .55s`, zIndex: 1 }}>
+          <div style={{ fontFamily: KALAM, fontWeight: 700, fontSize: 20, color: L.ink }}>pra {nameA}</div>
+          <div style={{ fontFamily: ANTON, fontSize: 40, lineHeight: 1, color: L.paper, textTransform: "uppercase" }}>Nosso {year}</div>
+          <div style={{ fontFamily: KALAM, fontSize: 15, color: L.soft }}>com amor, {nameB} ♥</div>
+        </div>
+
+        {/* corpo do envelope (bolso da frente) */}
+        <div style={{ position: "absolute", inset: 0, zIndex: 2, borderRadius: 6, background: "linear-gradient(160deg,#E0303A,#B71C27 70%)", clipPath: "polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%)", boxShadow: "0 22px 50px rgba(0,0,0,.45)" }}>
+          <div style={{ position: "absolute", inset: 9, border: "1.5px solid rgba(243,213,138,.75)", borderRadius: 3 }} />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top right, transparent 49.6%, rgba(0,0,0,.12) 50%, transparent 51%), linear-gradient(to top left, transparent 49.6%, rgba(0,0,0,.12) 50%, transparent 51%)" }} />
+          {photo && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photo} alt="" style={{ position: "absolute", left: "7%", bottom: "10%", width: "22%", aspectRatio: "1", objectFit: "cover", border: "4px solid #FBF4E8", transform: "rotate(-6deg)", boxShadow: "0 4px 10px rgba(0,0,0,.3)" }} />
+          )}
+          <div style={{ position: "absolute", right: "8%", bottom: "11%", textAlign: "right", fontFamily: KALAM, fontWeight: 700, fontSize: 19, lineHeight: 1.1, color: "#FFF4E6" }}>
+            pra {nameA}
+            <div style={{ fontSize: 14, fontWeight: 400, opacity: 0.85 }}>de {nameB}</div>
+          </div>
+        </div>
+
+        {/* aba de cima (vira pra trás ao abrir) */}
+        <div className="nt-flap" style={{ position: "absolute", left: 0, right: 0, top: 0, height: "56%", zIndex: 3, transformOrigin: "top center", transition: `transform .7s ${ease} .25s, z-index 0s linear .6s` }}>
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,#C42330,#9E1622)", clipPath: "polygon(0 0, 100% 0, 50% 100%)", filter: "drop-shadow(0 3px 3px rgba(0,0,0,.25))" }} />
+          <div style={{ position: "absolute", inset: 0, clipPath: "polygon(3% 3%, 97% 3%, 50% 94%)", border: "none", background: "linear-gradient(180deg, rgba(243,213,138,.0), rgba(243,213,138,.0))", boxShadow: "inset 0 0 0 1.5px rgba(243,213,138,.7)" }} />
+        </div>
+
+        {/* lacre de cera dourado */}
+        <div className="nt-seal" style={{ position: "absolute", left: "50%", top: "56%", width: 66, height: 66, marginLeft: -33, marginTop: -33, zIndex: 4, borderRadius: "50%", background: "radial-gradient(circle at 34% 30%, #FFF0C2 0%, #E9C877 22%, #B8893A 62%, #8A6324 100%)", boxShadow: "0 6px 14px rgba(0,0,0,.45), inset 0 -3px 6px rgba(0,0,0,.25)", display: "grid", placeItems: "center", transition: "transform .45s cubic-bezier(.5,-.4,.6,1), opacity .45s ease" }}>
+          <div style={{ width: 48, height: 48, borderRadius: "50%", border: "1.5px solid rgba(110,70,20,.45)", display: "grid", placeItems: "center" }}>
+            <svg aria-hidden viewBox="0 0 32 30" width="24" height="24"><path d="M16 28 C 6 20, 1 14, 1 8.5 A 7 7 0 0 1 16 6 A 7 7 0 0 1 31 8.5 C 31 14, 26 20, 16 28 Z" fill="#8A6324" opacity=".8" /></svg>
+          </div>
+        </div>
+      </div>
+
+      <div className="nt-fade" style={{ position: "relative", marginTop: 42, fontFamily: ANTON, fontSize: 30, lineHeight: 1, letterSpacing: "0.02em", textTransform: "uppercase" }}>
+        A nossa retrospectiva
+      </div>
+      <div className="nt-fade" style={{ position: "relative", marginTop: 20, padding: "13px 28px", borderRadius: 999, background: ouro, backgroundSize: "200% 100%", color: "#3A0610", fontWeight: 800, fontSize: 14, letterSpacing: "0.12em", textTransform: "uppercase", boxShadow: "0 8px 22px rgba(0,0,0,.35)", animation: "scGold 4s linear infinite, scPulse 2s ease-in-out infinite" }}>
         toque para abrir ♥
       </div>
     </button>
@@ -1615,6 +1703,11 @@ const CSS = `
 .sc-wing { transform-origin: center; animation: scWing .5s ease-in-out infinite; }
 .sc-fall { animation: scFall 6.5s linear infinite; animation-delay: var(--d, 0s); }
 .sc-vinil { animation: scVinil 6s linear infinite; }
+.nt-open .nt-seal { transform: scale(1.35); opacity: 0; }
+.nt-open .nt-flap { transform: rotateX(180deg); z-index: 0 !important; }
+.nt-open .nt-card { transform: translateY(-58%); }
+.nt-fade { transition: opacity .5s ease; }
+.nt-open .nt-fade { opacity: 0; }
 @keyframes scSnow { 0% { translate: 0 0; opacity: 0 } 10% { opacity: 1 } 100% { translate: 3cqw 120cqw; opacity: 0 } }
 .sc-snow { animation: scSnow var(--t, 9s) linear infinite; animation-delay: var(--d, 0s); }
 @keyframes scSwing { 0%,100% { rotate: -5deg } 50% { rotate: 5deg } }
@@ -1628,5 +1721,6 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) {
   .sc-in, .sc-pop { transition: none !important; opacity: 1 !important; translate: none !important; scale: none !important; }
   .sc-beat, .sc-spin, .sc-twinkle, .sc-gold, .sc-float, .sc-rise, .sc-fly, .sc-wing, .sc-fall, .sc-vinil, .sc-snow, .sc-swing { animation: none !important; }
+  .nt-seal, .nt-flap, .nt-card { transition: none !important; }
 }
 `;
