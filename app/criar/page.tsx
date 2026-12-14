@@ -1503,9 +1503,15 @@ function RetroCoresStep({ d, setD, slugStatus }: any) {
           ))}
         </select>
       </label>
+      <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", color: P.sub, margin: "0 0 8px" }}>ESPECIAL DE NATAL</div>
+      <div style={{ display: "grid", gap: 10, marginBottom: 18 }}>
+        {Object.entries(SCRAP_THEMES).filter(([id]) => id.startsWith("natal-")).map(([id, t]) =>
+          card(id, d.theme === id, <span style={{ width: 66, height: 46, borderRadius: 8, background: t.preview, flexShrink: 0, boxShadow: "inset 0 0 0 1px rgba(0,0,0,.08)" }} />, t.name, t.desc)
+        )}
+      </div>
       <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", color: P.sub, margin: "0 0 8px" }}>COLAGEM</div>
       <div style={{ display: "grid", gap: 10 }}>
-        {Object.entries(SCRAP_THEMES).filter(([id]) => !id.startsWith("premium-")).map(([id, t]) =>
+        {Object.entries(SCRAP_THEMES).filter(([id]) => !id.startsWith("premium-") && !id.startsWith("natal-")).map(([id, t]) =>
           card(id, d.theme === id, <span style={{ width: 66, height: 46, borderRadius: 8, background: t.preview, flexShrink: 0, boxShadow: "inset 0 0 0 1px rgba(0,0,0,.08)" }} />, t.name, t.desc)
         )}
       </div>
